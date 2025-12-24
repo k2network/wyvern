@@ -9,7 +9,7 @@ local drawing = {} do
             
             if not rawget(self, key) then
                 local service = game:GetService(key)
-                rawset(self, service, service)
+                rawset(self, key, service)
     
                 return service
             end
@@ -573,9 +573,9 @@ local drawing = {} do
                                 table.remove(listchildren[customproperties.Parent], table.find(listchildren[customproperties.Parent], obj))
                             end
 
-                            if table.find(objchildren[customproperties.Parent], obj) then
-                                table.remove(objchildren[customproperties.Parent], table.find(objchildren[customproperties.Parent], obj))
-                                table.remove(listindexes[customproperties.Parent], table.find(objchildren[customproperties.Parent], obj))
+                            if objindex then
+                                table.remove(objchildren[customproperties.Parent], objindex)
+                                table.remove(listindexes[customproperties.Parent], objindex)
                             end
                         end
 
@@ -585,12 +585,12 @@ local drawing = {} do
                         
                         for _, object in next, objchildren[self] do
                             if objexists[object] then
-                                table.remove(objsignals, table.find(objsignals, object))
+                                objsignals[object] = nil
                                 objmts[object]:Remove()
                             end
                         end
 
-                        table.remove(objsignals, table.find(objsignals, obj))
+                        objsignals[obj] = nil
                         obj:Remove()
                     end
                 end
@@ -832,7 +832,6 @@ local drawing = {} do
                             for i, object in next, objchildren[customproperties.Parent] do
                                 if i > objindex then
                                     object.Position = object.Position + Vector2.new(0, sizediff)
-                                    listcontents[customproperties.Parent] = listcontents[customproperties.Parent] + sizediff
                                     listindexes[customproperties.Parent][i] = listindexes[customproperties.Parent][i] + sizediff
                                 end
                             end
@@ -1219,7 +1218,7 @@ function library:SaveConfig(name, universal)
                 if typeof(value) == "EnumItem" then
                     configtbl[flag] = tostring(value)
                 elseif typeof(value) == "Color3" then
-                    configtbl[flag] = {color = value:ToHex(), alpha = value.A}
+                    configtbl[flag] = {color = value:ToHex(), alpha = value.A or 1}
                 else
                     configtbl[flag] = value
                 end
